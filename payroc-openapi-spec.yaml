@@ -26686,7 +26686,8 @@ paths:
                                     example: www.example.com/refund-poilcy-url
                               estimatedMonthlyTransactions:
                                 type: integer
-                                description: Estimated maximum number of transactions that the merchant will process in a month.
+                                maximum: 1000000
+                                description: Estimated maximum number of transactions that the merchant will process in a month. The maximum value is 1,000,000.
                                 example: 3000
                               limits:
                                 description: Object that contains information about transaction limits for the processing account.
@@ -26698,15 +26699,18 @@ paths:
                                 properties:
                                   singleTransaction:
                                     type: integer
-                                    description: Maximum amount allowed for a single debit or credit transaction. The value is in the currency's lowest denomination, for example, cents.
+                                    maximum: 100000000
+                                    description: Maximum amount allowed for a single debit or credit transaction. The value is in the currency's lowest denomination, for example, cents. The maximum value is 100,000,000.
                                     example: 10000
                                   dailyDeposit:
                                     type: integer
-                                    description: Maximum amount of total transactions allowed per day. The value is in the currency's lowest denomination, for example, cents.
+                                    maximum: 1000000000
+                                    description: Maximum amount of total transactions allowed per day. The value is in the currency's lowest denomination, for example, cents. The maximum value is 1,000,000,000.
                                     example: 200000
                                   monthlyDeposit:
                                     type: integer
-                                    description: Maximum amount of total transactions allowed per month. The value is in the currency's lowest denomination, for example, cents.
+                                    maximum: 2000000000
+                                    description: Maximum amount of total transactions allowed per month. The value is in the currency's lowest denomination, for example, cents. The maximum value is 2,000,000,000.
                                     example: 6000000
                               transactionTypes:
                                 type: array
