@@ -17456,19 +17456,32 @@ paths:
                                           description: |
                                             Percentage that our gateway applied to the total transaction amount to calculate the service fee.
 
-                                            **Note:** Our gateway doesn't return this field if the value for the **basis** field is `debitAmount`.
+                                            **Note:** Our gateway returns this field only if the value for the **basis** field is `creditPercentage` or `debitPercentage`.
                                           example: 2.5
+                                        minimumAmount:
+                                          exclusiveMinimum: 0
+                                          type: integer
+                                          format: int64
+                                          description: |
+                                            Minimum service fee that the merchant configured for the card type when our gateway processed the transaction, in the currency’s lowest denomination, for example, cents.
+
+                                            If the merchant doesn't configure a percentage for the service fee or the percentage amount is lower than the minimum amount, our gateway uses the minimum amount for the service fee.
+
+                                            **Note:** Our gateway returns this field only if the merchant configured a minimum amount for the card type.
+                                          example: 150
                                         basis:
                                           type: string
                                           description: |
-                                            Indicates how our gateway calculates the service fee. Our gateway returns one of the following values:
+                                            Indicates how our gateway calculated the service fee. Our gateway returns one of the following values:
                                             - `creditPercentage` - Percentage of the transaction amount for credit cards.
+                                            - `creditAmount` - Fixed amount for credit cards. Our gateway also returns this value if the minimum amount was higher than the percentage of the transaction amount.
                                             - `debitPercentage` - Percentage of the transaction amount for debit cards.
-                                            - `debitAmount` - Fixed amount for debit cards.
+                                            - `debitAmount` - Fixed amount for debit cards. Our gateway also returns this value if the minimum amount was higher than the percentage of the transaction amount.
 
                                             **Note:** Our gateway uses the BIN file to identify card types. If a credit card doesn't accept service fees, our gateway returns `debitAmount` or `debitPercentage` for the **basis** field.
                                           enum:
                                             - creditPercentage
+                                            - creditAmount
                                             - debitPercentage
                                             - debitAmount
                                           example: creditPercentage
@@ -24088,7 +24101,7 @@ paths:
                         description: |
                           Amount of the service fee to add to the transaction, in the currency’s lowest denomination, for example, cents.
 
-                          If our gateway calculates the service fee as a percentage, we return the amount only if you include a transaction amount in the request. If the service fee is a fixed amount, we always return the amount.
+                          If the service fee includes a percentage, we return the amount only if you include a transaction amount in the request. If the service fee is a fixed amount, we always return the amount.
 
                           **Note:** If the merchant's account accepts multiple currencies, our gateway calculates the fee in the currency that you send in the request. Otherwise, our gateway calculates the fee in the terminal's currency.
                         example: 250
@@ -24100,19 +24113,36 @@ paths:
                         description: |
                           Percentage that our gateway applies to the total transaction amount to calculate the service fee.
 
-                          **Note:** Our gateway doesn't return this field if the value for the **basis** field is `debitAmount`.
+                          **Note:** Our gateway returns this field only if the value for the **basis** field is `creditPercentage` or `debitPercentage`.
                         example: 2.5
+                      minimumAmount:
+                        exclusiveMinimum: 0
+                        type: integer
+                        format: int64
+                        description: |
+                          Minimum service fee that the merchant configures for the card type, in the currency’s lowest denomination, for example, cents.
+
+                          If the merchant doesn't configure a percentage for the service fee or the percentage amount is lower than the minimum amount, our gateway uses the minimum amount for the service fee.
+
+                          If you don't include a transaction amount in the request, use the **percentage** and **minimumAmount** fields to tell the customer how we calculate the service fee.
+
+                          **Note:** Our gateway returns this field only if the merchant configures a minimum amount for the card type.
+                        example: 150
                       basis:
                         type: string
                         description: |
                           Indicates how our gateway calculates the service fee. Our gateway returns one of the following values:
                           - `creditPercentage` - Percentage of the transaction amount for credit cards.
+                          - `creditAmount` - Fixed amount for credit cards. Our gateway also returns this value if the minimum amount is higher than the percentage of the transaction amount.
                           - `debitPercentage` - Percentage of the transaction amount for debit cards.
-                          - `debitAmount` - Fixed amount for debit cards.
+                          - `debitAmount` - Fixed amount for debit cards. Our gateway also returns this value if the minimum amount is higher than the percentage of the transaction amount.
+
+                          If you don't include a transaction amount in the request and the merchant configures a percentage for the card type, our gateway returns `creditPercentage` or `debitPercentage`.
 
                           **Note:** Our gateway uses the BIN file to identify card types. If a credit card doesn't accept service fees, our gateway returns `debitAmount` or `debitPercentage` for the **basis** field.
                         enum:
                           - creditPercentage
+                          - creditAmount
                           - debitPercentage
                           - debitAmount
                         example: creditPercentage
@@ -24120,6 +24150,8 @@ paths:
                         type: string
                         description: |
                           Statement that informs the customer about the service fee.
+
+                          If the merchant configures a percentage and a minimum amount and you don't include a transaction amount in the request, the statement includes both values, for example, "A 2.5% or $1.50 service fee, whichever is greater, is applied to cover processing fees."
 
                           **Note:** Our gateway returns a value for the **disclosure** field only if the value for the **applicable** field is `true`.
                         example: A 2.5% service fee is applied to cover processing fees.
